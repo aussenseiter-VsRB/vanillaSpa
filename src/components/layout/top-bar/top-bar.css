@@ -1,0 +1,17 @@
+.top-bar {
+  display: none;
+  border-bottom: 1px solid var(--border, #e5e5ea);
+  background: var(--surface, #fff);
+}
+
+.top-bar__inner {
+  display: flex;
+  align-items: center;
+  height: 3rem;
+}
+
+.top-bar__brand {
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--text, #1a1a1a);
+}

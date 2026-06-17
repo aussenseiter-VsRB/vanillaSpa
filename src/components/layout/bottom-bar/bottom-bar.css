@@ -1,0 +1,35 @@
+.bottom-bar {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--border, #e5e5ea);
+  background: var(--surface, #fff);
+  z-index: 100;
+}
+
+.bottom-bar__inner {
+  display: flex;
+  justify-content: space-around;
+  height: 3.5rem;
+}
+
+.bottom-bar__tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--muted, #6b7280);
+  font-size: 0.75rem;
+  gap: 0.125rem;
+}
+
+.bottom-bar__tab i {
+  font-size: 1.25rem;
+}
+
+.bottom-bar__tab.active {
+  color: var(--primary, #007aff);
+}

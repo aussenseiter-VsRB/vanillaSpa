@@ -1,0 +1,33 @@
+.navbar {
+  border-bottom: 1px solid var(--border, #e5e5ea);
+  background: var(--surface, #fff);
+}
+
+.navbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.5rem;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--text, #1a1a1a);
+}
+
+.navbar-nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.navbar-nav a {
+  text-decoration: none;
+  color: var(--muted, #6b7280);
+  font-weight: 500;
+}
+
+.navbar-nav a.active,
+.navbar-nav a:hover {
+  color: var(--primary, #007aff);
+}

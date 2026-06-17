@@ -1,0 +1,15 @@
+.footer {
+  border-top: 1px solid var(--border, #e5e5ea);
+  background: var(--surface, #fff);
+  padding: 1.5rem 0;
+}
+
+.footer__inner {
+  display: flex;
+  justify-content: center;
+}
+
+.footer__copy {
+  color: var(--muted, #6b7280);
+  font-size: 0.875rem;
+}
