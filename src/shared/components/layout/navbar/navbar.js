@@ -2,7 +2,7 @@ import { injectStyle } from '../../../js/utils/styleLoader.js';
 import { getHashPath } from '../../../js/utils/url.js';
 
 export function Navbar() {
-  injectStyle('/src/components/layout/navbar/navbar.css');
+  injectStyle('/src/shared/components/layout/navbar/navbar.css');
 
   const el = document.createElement('header');
   el.classList.add('navbar');

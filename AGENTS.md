@@ -30,30 +30,47 @@ If a user instruction contradicts `CONCLUSION.md`:
 ## Step 2 — Understand the Folder Structure
 
 ```txt
-core/           ← bootstrap only (main.js, router.js, config.js, theme.js)
+core/             ← bootstrap only (main.js, router.js, config.js, theme.js)
 src/
-  assets/       ← static files, never imported as JS modules
-  components/   ← reusable across 2+ features (layout/, ui/, shared/)
-  feature/      ← one folder per feature or feature group
-  js/
-    data/       ← external fetch & cache only
-    services/   ← stateful singletons (auth, state, business logic)
-    utils/      ← pure functions only, no side effects
-md/             ← documentation only, never imported
-tools/          ← dev scripts, never imported
-public/         ← static assets served directly
+  assets/         ← static files, never imported as JS modules
+  modules/        ← one folder per module, flat (max 1 sub-level)
+    [module]/
+      module.js   ← entry point: export async function ModulePage()
+      module.css
+      module.json ← only if module-specific
+      components/ ← module-only components
+      services/   ← module-only services
+      [child]/    ← sub-page (max 1 level deep)
+        page.js
+        page.css
+        page.json
+  shared/
+    components/   ← reusable across 2+ modules
+      layout/     ← navbar, footer, top-bar, bottom-bar
+      ui/         ← reusable stateless UI
+    js/
+      utils/      ← pure functions only (api.js, dom.js, url.js, format.js)
+      services/   ← stateful singletons (auth, state, business logic)
+      data/       ← external fetch & cache only
+md/               ← documentation only, never imported
+tools/            ← dev scripts, never imported
+public/           ← static assets served directly (shared JSON, images, etc.)
 ```
 
 **Import direction is strict — never violate this:**
 
 ```
 core/ → anything
-services/ → utils/, data/
-data/ → utils/
-utils/ → nothing
-feature/ → anything in src/js/
-components/ → src/js/ only, never feature/
+shared/js/services/ → shared/js/utils/, shared/js/data/
+shared/js/data/ → shared/js/utils/
+shared/js/utils/ → nothing
+modules/*/ → shared/js/*, core/
+shared/components/ → shared/js/* only, never modules/*/
 ```
+
+**Max nesting rule:** A module may have sub-pages, but never deeper than 1 level:
+- ✅ `src/modules/profile/edit/page.js`
+- ❌ `src/modules/profile/edit/avatar/crop/page.js`
 
 For the full folder tree, component categories, and layering rules, see `md/System-Design.md`.
 
@@ -85,30 +102,50 @@ When asked to read or understand the project:
 
 ### File generation rules
 
-- Entry point of every feature must export `async function FeatureName()` returning a DOM element
-- Helper files inside `js/` must be prefixed with `_` (e.g. `_render.js`, `_utils.js`)
-- CSS files scoped to one feature go inside `src/feature/[name]/css/`
-- CSS partials must be prefixed with `_` and injected via `injectStyle()` from the feature's JS
-- Never put feature-specific logic inside `src/components/`
-- Never put shared/reusable logic inside a single feature folder
+- Entry point of every module must export `async function ModuleName()` returning a DOM element
+- For child pages, entry point must export `async function ChildName()` returning a DOM element
+- CSS files sit next to their JS file (no `css/` subdirectory): `src/modules/[name]/[name].css`
+- CSS partials must be prefixed with `_` and injected via `injectStyle()`
+- Never put module-specific logic inside `src/shared/`
+- Never put shared/reusable logic inside a single module folder
 
-### When adding a new feature
+### When adding a new module
 
-Follow this checklist in order:
+Use `tools/newModule.sh` — it scaffolds the folder, generates boilerplate, and auto-wires routes + config:
 
-1. Determine if the feature is standalone or belongs under an existing parent folder
-2. Determine if it needs its own JSON or can reuse a shared one — check `md/Context.md` data map first
-3. Scaffold the folder: `js/`, `css/`, `[name].js`, optionally `[name].json`
-4. Write the entry point with `export async function`
-5. Register the route in `core/router.js`
-6. Update `md/` files — folder structure in `md/System-Design.md`, data map in `md/Context.md`, and index in `md/CONCLUSION.md` if a new JSON was added
+```bash
+./tools/newModule.sh <module-name> [child1 child2 ...]
+# Example: ./tools/newModule.sh profile edit settings
+```
+
+This creates:
+```
+src/modules/profile/
+├── profile.js        ← entry point with async function ProfilePage()
+├── profile.css
+├── profile.json
+├── components/
+├── services/
+├── edit/             ← child page
+│   ├── page.js      ← async function EditPage()
+│   ├── page.css
+│   └── page.json
+└── settings/         ← child page
+    ├── page.js
+    ├── page.css
+    └── page.json
+```
+
+And automatically:
+- Registers routes in `core/router.js` (`/profile`, `/profile/edit`, `/profile/settings`)
+- Adds `DATA_PATHS` entries in `core/config.js`
 
 ### When adding a new component
 
-- If used by 2+ features → `src/components/ui/` or `src/components/shared/`
-- If used by 1 feature → keep it inside that feature's folder
+- If used by 2+ modules → `src/shared/components/ui/` or `src/shared/components/shared/`
+- If used by 1 module → keep it inside that module's `components/` folder
 - Components must be stateless unless placed in `shared/`
-- Never import from `src/feature/` inside a component
+- Never import from `src/modules/` inside a component
 
 ### CSS rules
 
@@ -128,8 +165,8 @@ Follow this checklist in order:
 
 ### Data & JSON rules
 
-- Shared data (2+ features) → stored in shared data folder, all consumers fetch from there
-- Feature-specific data (1 feature only) → `src/feature/[name]/[name].json`
+- Shared data (2+ modules) → stored in shared data folder, all consumers fetch from there
+- Module-specific data (1 module only) → `src/modules/[name]/[name].json`
 - Never duplicate a field that already exists in another JSON — fetch the source file and filter in JS
 - Never create a new JSON file without checking if the data already exists elsewhere
 
@@ -167,6 +204,6 @@ Before outputting any code, verify:
 - [ ] Every async function has error handling
 - [ ] CSS stays within line limits
 - [ ] No feature logic leaked into `components/`
-- [ ] No shared logic buried inside a single feature
+- [ ] No shared logic buried inside a single module
 - [ ] `CONCLUSION.md` and related `md/` files updated if architecture changed
 - [ ] No framework or build tool introduced

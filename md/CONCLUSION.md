@@ -4,7 +4,7 @@
 
 Proyek ini menggunakan arsitektur **Vanilla JavaScript SPA** tanpa framework, dengan prinsip utama:
 
-- **Feature-based** — setiap fitur punya folder sendiri berisi JS dan CSS
+- **Modules-based** — setiap modul punya folder flat di `src/modules/`, maksimal 1 level sub-halaman
 - **Data-driven** — semua konten halaman berasal dari file JSON, tidak ada hardcode di JS
 - **Modular** — setiap file punya satu tanggung jawab
 - **CSS terbatas** — tidak ada file CSS yang melebihi ~150 baris; gunakan partials jika perlu

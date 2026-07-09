@@ -2,7 +2,7 @@ import { injectStyle } from '../../../js/utils/styleLoader.js';
 import { getHashPath } from '../../../js/utils/url.js';
 
 export function BottomBar() {
-  injectStyle('/src/components/layout/bottom-bar/bottom-bar.css');
+  injectStyle('/src/shared/components/layout/bottom-bar/bottom-bar.css');
 
   const el = document.createElement('nav');
   el.classList.add('bottom-bar');

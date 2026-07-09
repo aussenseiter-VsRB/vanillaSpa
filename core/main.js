@@ -1,10 +1,10 @@
 import { router } from './router.js';
 import { initTheme } from './theme.js';
-import { navigateTo, getHashPath } from '../src/js/utils/url.js';
-import { Navbar } from '../src/components/layout/navbar/navbar.js';
-import { Footer } from '../src/components/layout/footer/footer.js';
-import { TopBar } from '../src/components/layout/top-bar/top-bar.js';
-import { BottomBar } from '../src/components/layout/bottom-bar/bottom-bar.js';
+import { navigateTo, getHashPath } from '../src/shared/js/utils/url.js';
+import { Navbar } from '../src/shared/components/layout/navbar/navbar.js';
+import { Footer } from '../src/shared/components/layout/footer/footer.js';
+import { TopBar } from '../src/shared/components/layout/top-bar/top-bar.js';
+import { BottomBar } from '../src/shared/components/layout/bottom-bar/bottom-bar.js';
 
 async function init() {
   const intendedHash = window.location.hash;

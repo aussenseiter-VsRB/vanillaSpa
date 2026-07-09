@@ -3,7 +3,7 @@ export const STORAGE_KEYS = {
 };
 
 export const DATA_PATHS = {
-  HOME: '/src/feature/home/home.json',
+  HOME: '/src/modules/home/home.json',
 };
 
 export const CSS_PATHS = {

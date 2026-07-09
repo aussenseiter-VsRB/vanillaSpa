@@ -3,38 +3,57 @@
 > Cara menambah halaman baru, komponen baru, mendaftarkan route, MD update rule, dan delivery checklist. Sumber kebenaran tertinggi adalah `CONCLUSION.md` — file ini hanya memisahkan bagian tata kerja dari index.
 
 ---
+## 1. Tambah Modul Baru
 
-## 1. Tambah Halaman Baru
+Gunakan `tools/newModule.sh` untuk scaffold otomatis:
 
-Gunakan `tools/newFeature.sh` untuk scaffold otomatis, atau buat manual:
-
-```txt
-src/feature/[nama]/
-├── js/
-│   ├── _cards.js
-│   ├── _handlers.js
-│   ├── _render.js
-│   └── _utils.js
-├── css/
-│   └── [nama].css
-├── [nama].js
-└── [nama].json    ← hanya jika data spesifik fitur ini
+```bash
+./tools/newModule.sh <module-name> [child1 child2 ...]
+# Contoh: ./tools/newModule.sh profile edit settings
 ```
 
-Fungsi utama harus `export async function NamaHalaman()` yang mengembalikan DOM element:
+Script ini akan:
+- Membuat folder + boilerplate entry point, CSS, JSON
+- Auto-register routes di `core/router.js`
+- Auto-add DATA_PATHS entry di `core/config.js`
+
+Untuk modul tanpa child:
+```txt
+src/modules/[nama]/
+├── [nama].js        ← export async function NamaPage()
+├── [nama].css
+├── [nama].json      ← hanya jika data spesifik modul ini
+├── components/
+└── services/
+```
+
+Untuk modul dengan child:
+```txt
+src/modules/[nama]/
+├── [nama].js
+├── [nama].css
+├── [nama].json
+├── components/
+├── services/
+└── [child]/
+    ├── page.js      ← export async function ChildPage()
+    ├── page.css
+    └── page.json
+```
+
+### 2. (Jika manual) Entry Point
 
 ```js
-import { fetchData } from '../../js/utils/api.js';
-import { injectStyle } from '../../js/utils/styleLoader.js';
+import { fetchData } from '../../shared/js/utils/api.js';
+import { injectStyle } from '../../shared/js/utils/styleLoader.js';
 
-export async function FeatureName() {
-  injectStyle('/src/feature/[nama]/css/[nama].css');
+export async function ModuleName() {
+  injectStyle('/src/modules/[nama]/[nama].css');
   const container = document.createElement('div');
   container.innerHTML = '<div class="loading">Loading...</div>';
   try {
-    const data = await fetchData('/src/feature/[nama]/[nama].json');
-    const isMobile = window.innerWidth <= MOBILE_BREAKPOINT;
-    container.replaceChildren(isMobile ? renderMobile(data) : renderDesktop(data));
+    const data = await fetchData('/src/modules/[nama]/[nama].json');
+    container.replaceChildren(/* render data */);
   } catch {
     container.innerHTML = '<div class="error">Failed to load.</div>';
   }
@@ -42,18 +61,18 @@ export async function FeatureName() {
 }
 ```
 
-### 2. Daftarkan ke Router
+### 3. Daftarkan ke Router
 
 ```js
 // core/router.js
-import { FeatureName } from '../src/feature/[nama]/[nama].js';
+import { ModuleName } from '../src/modules/[nama]/[nama].js';
 
 const routes = {
-  '/[nama]': FeatureName,
+  '/[nama]': ModuleName,
 };
 ```
 
-### 3. Tambahkan Link Navigasi
+### 4. Tambahkan Link Navigasi
 
 ```html
 <a href="/[nama]" data-link>[Label]</a>
@@ -63,7 +82,7 @@ const routes = {
 
 ## MD Update Rule
 
-Setiap response yang membuat fitur baru, halaman, komponen, utility, atau perubahan arsitektur HARUS juga mengupdate bagian yang relevan di `md/`. Jangan deliver perubahan kode tanpa update dokumentasi.
+Setiap response yang membuat modul baru, halaman, komponen, utility, atau perubahan arsitektur HARUS juga mengupdate bagian yang relevan di `md/`. Jangan deliver perubahan kode tanpa update dokumentasi.
 
 ---
 
@@ -75,7 +94,7 @@ Sebelum mengeluarkan kode, verifikasi:
 - [ ] Tidak ada hardcoded values yang seharusnya di `config.js`
 - [ ] Setiap async function punya error handling
 - [ ] CSS tetap dalam batas line limits
-- [ ] Tidak ada feature logic yang bocor ke `components/`
-- [ ] Tidak ada shared logic yang terkubur di dalam satu feature
+- [ ] Tidak ada module logic yang bocor ke `shared/components/`
+- [ ] Tidak ada shared logic yang terkubur di dalam satu module
 - [ ] `CONCLUSION.md` dan file `md/` terkait diupdate jika arsitektur berubah
 - [ ] Tidak ada framework atau build tool yang diperkenalkan

@@ -1,9 +1,9 @@
-import { injectStyle } from '../../js/utils/styleLoader.js';
-import { fetchData } from '../../js/utils/api.js';
-import { DATA_PATHS, MOBILE_BREAKPOINT } from '../../../core/config.js';
+import { injectStyle } from '../../shared/js/utils/styleLoader.js';
+import { fetchData } from '../../shared/js/utils/api.js';
+import { DATA_PATHS, MOBILE_BREAKPOINT } from '../../core/config.js';
 
 export async function HomePage() {
-  injectStyle('/src/feature/home/css/home.css');
+  injectStyle('/src/modules/home/home.css');
   const container = document.createElement('div');
   container.className = 'home-page';
 

@@ -18,8 +18,8 @@ CSS must use expanded format — one property per line, one blank line between r
 Jika file melebihi batasnya, ekstrak ke partial dengan prefix `_`:
 
 ```js
-injectStyle('/src/feature/[nama]/css/[nama].css');
-injectStyle('/src/feature/[nama]/css/_[nama]-section.css');
+injectStyle('/src/modules/[nama]/[nama].css');
+injectStyle('/src/modules/[nama]/_[nama]-section.css');
 ```
 
 CSS partial (prefix `_`) hanya di-inject dari file JS fiturnya — tidak standalone.

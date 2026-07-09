@@ -2,7 +2,7 @@ import { injectStyle } from '../../../js/utils/styleLoader.js';
 import { getHashPath } from '../../../js/utils/url.js';
 
 export async function Footer() {
-  injectStyle('/src/components/layout/footer/footer.css');
+  injectStyle('/src/shared/components/layout/footer/footer.css');
 
   const el = document.createElement('footer');
   el.classList.add('footer');

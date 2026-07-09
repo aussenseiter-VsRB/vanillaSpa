@@ -2,7 +2,7 @@ import { injectStyle } from '../../../js/utils/styleLoader.js';
 import { getHashPath } from '../../../js/utils/url.js';
 
 export function TopBar() {
-  injectStyle('/src/components/layout/top-bar/top-bar.css');
+  injectStyle('/src/shared/components/layout/top-bar/top-bar.css');
 
   const el = document.createElement('div');
   el.classList.add('top-bar');

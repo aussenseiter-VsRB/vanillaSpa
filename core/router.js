@@ -1,4 +1,4 @@
-import { getHashPath } from '../src/js/utils/url.js';
+import { getHashPath } from '../src/shared/js/utils/url.js';
 
 let previousPath = getHashPath();
 let isRouting = false;
