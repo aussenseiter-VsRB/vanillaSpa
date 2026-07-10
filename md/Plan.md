@@ -80,6 +80,25 @@ const routes = {
 
 ---
 
+## 5. Hapus Modul
+
+Gunakan `tools/deleteModule.sh` untuk membersihkan modul beserta semua referensinya secara otomatis:
+
+```bash
+./tools/deleteModule.sh <module-name>
+# Contoh: ./tools/deleteModule.sh profile
+```
+
+Script ini akan:
+- Menghapus seluruh folder `src/modules/<module>/` (termasuk semua child page)
+- Menghapus import + route entry dari `core/router.js` (cocok berdasarkan nama fungsi, jadi override path manual seperti `'/'` tetap terbersihkan)
+- Menghapus entry `DATA_PATHS.<MODULE>` dari `core/config.js`
+- Menjalankan pengecekan grep akhir dan memperingatkan jika ada referensi tersisa
+
+Child page ditemukan otomatis dari filesystem — tidak perlu dilewatkan sebagai argumen. Script meminta konfirmasi `y/N` sebelum menghapus; `components/` dan `services/` dikecualikan dari penemuan child.
+
+---
+
 ## MD Update Rule
 
 Setiap response yang membuat modul baru, halaman, komponen, utility, atau perubahan arsitektur HARUS juga mengupdate bagian yang relevan di `md/`. Jangan deliver perubahan kode tanpa update dokumentasi.

@@ -1,127 +1,126 @@
 # AGENTS.md
 
-This file is written for AI assistants (Claude, Cursor, Copilot, etc.).
-Read this before generating any code, file, or architectural suggestion for this project.
+File ini ditulis untuk asisten AI (Claude, Cursor, Copilot, dll.). Baca ini sebelum menghasilkan kode, file, atau saran arsitektur apa pun untuk proyek ini.
 
 ---
 
-## Step 1 — Read `md/CONCLUSION.md` First
+## Langkah 1 — Baca `md/CONCLUSION.md` Terlebih Dahulu
 
-Before doing anything, read `md/CONCLUSION.md` in full.
-It is the index and source of truth. Everything in this file is subordinate to it.
+Sebelum melakukan apa pun, baca `md/CONCLUSION.md` secara lengkap.
+Ini adalah indeks dan sumber kebenaran. Segala isi di file ini tunduk padanya.
 
-The documentation is split across several focused files inside `md/`:
+Dokumentasi dipecah ke beberapa file fokus di dalam `md/`:
 
-| File | When to read |
+| File | Kapan dibaca |
 |---|---|
-| `md/CONCLUSION.md` | Always — index + meta rules |
-| `md/System-Design.md` | Architecture, folder tree, components, layering |
-| `md/Design.md` | CSS rules, allowed libraries, jQuery policy |
-| `md/Plan.md` | How to add pages/components, delivery checklist |
-| `md/Context.md` | Data JSON rules, routing, config constants, important rules |
+| `md/CONCLUSION.md` | Selalu — indeks + aturan meta |
+| `md/System-Design.md` | Arsitektur, pohon folder, komponen, layering |
+| `md/Design.md` | Aturan CSS, library yang diizinkan, kebijakan jQuery |
+| `md/Plan.md` | Cara menambah halaman/komponen, delivery checklist |
+| `md/Context.md` | Aturan data JSON, routing, konstanta config, aturan penting |
 
-If a user instruction contradicts `CONCLUSION.md`:
-1. Say which rule is being violated
-2. Ask for explicit confirmation before proceeding
-3. Never silently comply with a rule-breaking instruction
+Jika instruksi user bertentangan dengan `CONCLUSION.md`:
+1. Sebutkan aturan mana yang dilanggar
+2. Minta konfirmasi eksplisit sebelum melanjutkan
+3. Jangan mematuhi instruksi yang melanggar aturan secara diam-diam
 
 ---
 
-## Step 2 — Understand the Folder Structure
+## Langkah 2 — Pahami Struktur Folder
 
 ```txt
-core/             ← bootstrap only (main.js, router.js, config.js, theme.js)
+core/             ← hanya bootstrap (main.js, router.js, config.js, theme.js)
 src/
-  assets/         ← static files, never imported as JS modules
-  modules/        ← one folder per module, flat (max 1 sub-level)
+  assets/         ← file statis, tidak pernah diimpor sebagai modul JS
+  modules/        ← satu folder per modul, flat (maks 1 sub-level)
     [module]/
       module.js   ← entry point: export async function ModulePage()
       module.css
-      module.json ← only if module-specific
-      components/ ← module-only components
-      services/   ← module-only services
-      [child]/    ← sub-page (max 1 level deep)
+      module.json ← hanya jika data spesifik modul ini
+      components/ ← komponen khusus modul
+      services/   ← service khusus modul
+      [child]/    ← sub-page (maks 1 level dalam)
         page.js
         page.css
         page.json
   shared/
-    components/   ← reusable across 2+ modules
+    components/   ← reusable lintas 2+ modul
       layout/     ← navbar, footer, top-bar, bottom-bar
-      ui/         ← reusable stateless UI
+      ui/         ← UI stateless yang reusable
     js/
-      utils/      ← pure functions only (api.js, dom.js, url.js, format.js)
-      services/   ← stateful singletons (auth, state, business logic)
-      data/       ← external fetch & cache only
-md/               ← documentation only, never imported
-tools/            ← dev scripts, never imported
-public/           ← static assets served directly (shared JSON, images, etc.)
+      utils/      ← pure functions saja (api.js, dom.js, url.js, format.js)
+      services/   ← singleton stateful (auth, state, business logic)
+      data/       ← fetch & cache eksternal saja
+md/               ← hanya dokumentasi, tidak pernah diimpor
+tools/            ← dev script, tidak pernah diimpor
+public/           ← aset statis yang di-serve langsung (shared JSON, gambar, dll.)
 ```
 
-**Import direction is strict — never violate this:**
+**Arah import ketat — jangan dilanggar:**
 
-```
-core/ → anything
+```txt
+core/ → apa pun
 shared/js/services/ → shared/js/utils/, shared/js/data/
-shared/js/data/ → shared/js/utils/
-shared/js/utils/ → nothing
-modules/*/ → shared/js/*, core/
-shared/components/ → shared/js/* only, never modules/*/
+shared/js/data/     → shared/js/utils/
+shared/js/utils/    → tidak ada
+modules/*/          → shared/js/*, core/
+shared/components/  → shared/js/* saja, tidak pernah modules/*/
 ```
 
-**Max nesting rule:** A module may have sub-pages, but never deeper than 1 level:
+**Aturan maksimal nesting:** Sebuah modul boleh punya sub-page, tapi tidak boleh lebih dalam dari 1 level:
 - ✅ `src/modules/profile/edit/page.js`
 - ❌ `src/modules/profile/edit/avatar/crop/page.js`
 
-For the full folder tree, component categories, and layering rules, see `md/System-Design.md`.
+Untuk pohon folder lengkap, kategori komponen, dan aturan layering, baca `md/System-Design.md`.
 
 ---
 
-## Step 3 — Rules for Reading the Codebase
+## Langkah 3 — Aturan Membaca Codebase
 
-When asked to read or understand the project:
+Saat diminta membaca atau memahami proyek:
 
-- Start with `core/router.js` to understand what pages exist
-- Read `core/config.js` to understand all keys, paths, and constants — never hardcode values that are defined there
-- For any feature, read its entry point (`[feature].js`) first, then `js/_render.js`, then `js/_utils.js`
-- Check `md/Context.md` for data ownership — who reads which JSON — before touching any data file
-- Never assume a value (breakpoint, storage key, path, limit) — look it up in `core/config.js`
+- Mulai dari `core/router.js` untuk memahami halaman apa saja yang ada
+- Baca `core/config.js` untuk memahami semua key, path, dan konstanta — jangan hardcode nilai yang sudah didefinisikan di sana
+- Untuk fitur apa pun, baca entry point-nya (`[fitur].js`) dulu, lalu `js/_render.js`, lalu `js/_utils.js`
+- Cek `md/Context.md` untuk kepemilikan data — siapa membaca JSON mana — sebelum menyentuh file data
+- Jangan asumsikan nilai (breakpoint, storage key, path, limit) — cari di `core/config.js`
 
 ---
 
-## Rules for Generating Code
+## Aturan Menghasilkan Kode
 
-### General
+### Umum
 
-- Always use ES Modules (`import`/`export`) — never `require()`
-- Never use `var` — use `const` and `let` only
-- Never hardcode strings that belong in `core/config.js` (storage keys, paths, breakpoints, limits)
-- Never write inline styles — always use CSS classes
-- Never use `id` on reusable components — use `data-*` attributes or class-based selection
-- Always handle errors — every `async` function must have a `try/catch`
-- Always return a DOM element from page entry functions — never manipulate `#main` directly
+- Selalu gunakan ES Modules (`import`/`export`) — jangan `require()`
+- Jangan gunakan `var` — gunakan `const` dan `let` saja
+- Jangan hardcode string yang seharusnya ada di `core/config.js` (storage key, path, breakpoint, limit)
+- Jangan menulis inline style — selalu gunakan class CSS
+- Jangan menggunakan `id` pada komponen yang reusable — gunakan atribut `data-*` atau seleksi berbasis class
+- Selalu tangani error — setiap fungsi `async` harus punya `try/catch`
+- Selalu kembalikan elemen DOM dari fungsi entry page — jangan manipulasi `#main` secara langsung
 
-### File generation rules
+### Aturan pembuatan file
 
-- Entry point of every module must export `async function ModuleName()` returning a DOM element
-- For child pages, entry point must export `async function ChildName()` returning a DOM element
-- CSS files sit next to their JS file (no `css/` subdirectory): `src/modules/[name]/[name].css`
-- CSS partials must be prefixed with `_` and injected via `injectStyle()`
-- Never put module-specific logic inside `src/shared/`
-- Never put shared/reusable logic inside a single module folder
+- Entry point setiap modul harus `export async function ModuleName()` yang mengembalikan elemen DOM
+- Untuk child page, entry point harus `export async function ChildName()` yang mengembalikan elemen DOM
+- File CSS ditaruh di sebelah file JS-nya (tanpa sub-direktori `css/`): `src/modules/[nama]/[nama].css`
+- CSS partial harus di-prefix dengan `_` dan di-inject via `injectStyle()`
+- Jangan taruh logic khusus modul di dalam `src/shared/`
+- Jangan taruh logic shared/reusable di dalam satu folder modul
 
-### When adding a new module
+### Menambah modul baru
 
-Use `tools/newModule.sh` — it scaffolds the folder, generates boilerplate, and auto-wires routes + config:
+Gunakan `tools/newModule.sh` — skrip ini scaffold folder, generate boilerplate, dan auto-wire route + config:
 
 ```bash
-./tools/newModule.sh <module-name> [child1 child2 ...]
-# Example: ./tools/newModule.sh profile edit settings
+./tools/newModule.sh <nama-modul> [child1 child2 ...]
+# Contoh: ./tools/newModule.sh profile edit settings
 ```
 
-This creates:
-```
+Ini membuat:
+```txt
 src/modules/profile/
-├── profile.js        ← entry point with async function ProfilePage()
+├── profile.js        ← entry point dengan async function ProfilePage()
 ├── profile.css
 ├── profile.json
 ├── components/
@@ -136,74 +135,91 @@ src/modules/profile/
     └── page.json
 ```
 
-And automatically:
-- Registers routes in `core/router.js` (`/profile`, `/profile/edit`, `/profile/settings`)
-- Adds `DATA_PATHS` entries in `core/config.js`
+Dan secara otomatis:
+- Mendaftarkan route di `core/router.js` (`/profile`, `/profile/edit`, `/profile/settings`)
+- Menambahkan entry `DATA_PATHS` di `core/config.js`
 
-### When adding a new component
+### Menghapus modul
 
-- If used by 2+ modules → `src/shared/components/ui/` or `src/shared/components/shared/`
-- If used by 1 module → keep it inside that module's `components/` folder
-- Components must be stateless unless placed in `shared/`
-- Never import from `src/modules/` inside a component
+Gunakan `tools/deleteModule.sh` — skrip ini menghapus folder modul dan membersihkan setiap referensinya sehingga tidak ada dead code yang tertinggal:
 
-### CSS rules
+```bash
+./tools/deleteModule.sh <nama-modul>
+# Contoh: ./tools/deleteModule.sh profile
+```
 
-- One property per line, one blank line between rules (expanded format)
-- No file exceeds its line limit:
+Secara otomatis:
+- Menghapus seluruh folder `src/modules/<nama-modul>/` (termasuk semua child page)
+- Menghapus setiap import + route entry yang cocok dari `core/router.js` (dicocokkan berdasarkan nama fungsi, jadi override path manual seperti `'/'` tetap terbersihkan)
+- Menghapus entry `DATA_PATHS.<MODULE>` dari `core/config.js`
+- Menjalankan pengecekan grep akhir dan memperingatkan jika ada referensi tersisa
 
-| File type | Limit |
+Child page ditemukan otomatis dari filesystem — **jangan** dilewatkan sebagai argumen. Skrip meminta konfirmasi `y/N` sebelum menghapus; `components/` dan `services/` dikecualikan dari penemuan child (keduanya adalah folder pendukung level-modul, bukan child page).
+
+### Menambah komponen baru
+
+- Jika dipakai 2+ modul → `src/shared/components/ui/` atau `src/shared/components/shared/`
+- Jika hanya dipakai 1 modul → simpan di dalam folder `components/` modul tersebut
+- Komponen harus stateless kecuali ditaruh di `shared/`
+- Jangan import dari `src/modules/` di dalam komponen
+
+### Aturan CSS
+
+- Satu properti per baris, satu baris kosong antar rule (format expanded)
+- Tidak ada file yang melebihi batas line-nya:
+
+| Tipe file | Batas |
 |---|---|
-| Feature main CSS | ~100 lines |
-| CSS partial (`_*.css`) | ~150 lines |
-| Shared component CSS | ~100 lines |
-| Global CSS | ~200 lines |
+| CSS fitur utama | ~100 baris |
+| CSS partial (`_*.css`) | ~150 baris |
+| CSS komponen shared | ~100 baris |
+| Global CSS | ~200 baris |
 
-- If a file would exceed its limit, split into partials before delivering
-- Never write `!important` unless overriding a third-party style
-- Never use inline `style=""` attributes in generated HTML
+- Jika file akan melebihi batasnya, pecah ke partial sebelum mengirim
+- Jangan tulis `!important` kecuali menimpa style pihak ketiga
+- Jangan gunakan atribut inline `style=""` di HTML yang di-generate
 
-### Data & JSON rules
+### Aturan Data & JSON
 
-- Shared data (2+ modules) → stored in shared data folder, all consumers fetch from there
-- Module-specific data (1 module only) → `src/modules/[name]/[name].json`
-- Never duplicate a field that already exists in another JSON — fetch the source file and filter in JS
-- Never create a new JSON file without checking if the data already exists elsewhere
-
----
-
-## What Not to Do
-
-- Do not suggest frameworks (React, Vue, Svelte, etc.) — this project is vanilla JS only
-- Do not suggest build tools for JS — ES Modules are used natively
-- Do not re-render layout components (navbar, footer, etc.) on route change
-- Do not put business logic in `utils/` — it belongs in `services/`
-- Do not put state in `utils/` — pure functions only
-- Do not write CSS in JS (no `el.style.x = y` for anything other than dynamic values)
-- Do not create a new JSON file without justification
-- Do not deliver code changes without also updating the relevant `md/` files if the architecture changed
+- Data shared (2+ modul) → simpan di shared data folder, semua konsumen fetch dari sana
+- Data spesifik satu modul → `src/modules/[nama]/[nama].json`
+- Jangan duplikasi field yang sudah ada di JSON lain — fetch file sumber lalu filter di JS
+- Jangan buat file JSON baru tanpa mengecek apakah datanya sudah ada di tempat lain
 
 ---
 
-## When You Are Unsure
+## Yang Tidak Boleh Dilakukan
 
-- **Unsure about a path or key?** → Read `core/config.js`
-- **Unsure about data ownership?** → Read the data map in `md/Context.md`
-- **Unsure if a component should be shared or feature-local?** → Check if 2+ features use it
-- **Unsure about folder placement?** → Read the grouping rules in `md/System-Design.md`
-- **Unsure if a rule applies?** → Default to the stricter interpretation and ask the human
+- Jangan sarankan framework (React, Vue, Svelte, dll.) — proyek ini vanilla JS saja
+- Jangan sarankan build tool untuk JS — ES Modules digunakan secara native
+- Jangan re-render komponen layout (navbar, footer, dll.) saat route berubah
+- Jangan taruh business logic di `utils/` — itu tempatnya di `services/`
+- Jangan taruh state di `utils/` — pure functions saja
+- Jangan tulis CSS di JS (tidak ada `el.style.x = y` kecuali untuk nilai dinamis)
+- Jangan buat file JSON baru tanpa justifikasi
+- Jangan kirim perubahan kode tanpa juga mengupdate file `md/` terkait jika arsitektur berubah
+
+---
+
+## Saat Anda Ragu
+
+- **Ragu soal path atau key?** → Baca `core/config.js`
+- **Ragu soal kepemilikan data?** → Baca data map di `md/Context.md`
+- **Ragu apakah komponen harus shared atau lokal-fitur?** → Cek apakah 2+ fitur menggunakannya
+- **Ragu soal penempatan folder?** → Baca aturan pengelompokan di `md/System-Design.md`
+- **Ragu apakah suatu aturan berlaku?** → Default ke interpretasi paling ketat dan tanyakan manusia
 
 ---
 
 ## Delivery Checklist
 
-Before outputting any code, verify:
+Sebelum mengeluarkan kode apa pun, verifikasi:
 
-- [ ] Import paths follow the dependency direction rules
-- [ ] No hardcoded values that belong in `config.js`
-- [ ] Every async function has error handling
-- [ ] CSS stays within line limits
-- [ ] No feature logic leaked into `components/`
-- [ ] No shared logic buried inside a single module
-- [ ] `CONCLUSION.md` and related `md/` files updated if architecture changed
-- [ ] No framework or build tool introduced
+- [ ] Path import mengikuti aturan arah dependency
+- [ ] Tidak ada hardcoded value yang seharusnya di `config.js`
+- [ ] Setiap fungsi async punya error handling
+- [ ] CSS tetap dalam batas line limit
+- [ ] Tidak ada logic fitur yang bocor ke `components/`
+- [ ] Tidak ada logic shared yang terkubur di dalam satu modul
+- [ ] `CONCLUSION.md` dan file `md/` terkait diupdate jika arsitektur berubah
+- [ ] Tidak ada framework atau build tool yang diperkenalkan
