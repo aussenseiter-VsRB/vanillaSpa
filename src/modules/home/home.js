@@ -1,6 +1,6 @@
 import { injectStyle } from '../../shared/js/utils/styleLoader.js';
 import { fetchData } from '../../shared/js/utils/api.js';
-import { DATA_PATHS, MOBILE_BREAKPOINT } from '../../core/config.js';
+import { DATA_PATHS } from '../../../core/config.js';
 
 export async function HomePage() {
   injectStyle('/src/modules/home/home.css');
@@ -8,16 +8,13 @@ export async function HomePage() {
   container.className = 'home-page';
 
   try {
-    const homeData = await fetchData(DATA_PATHS.HOME);
-    const isMobile = window.innerWidth <= MOBILE_BREAKPOINT;
-
+    const data = await fetchData(DATA_PATHS.HOME);
     container.innerHTML = `
       <section class="container section">
-        <h1>${homeData.title || 'Welcome to Vanilla SPA'}</h1>
-        <p>${homeData.description || 'Your project is ready.'}</p>
+        <h1>${data.title || 'Home'}</h1>
+        <p>${data.description || ''}</p>
       </section>
     `;
-
     return container;
   } catch {
     container.innerHTML = '<div class="error container section">Failed to load page.</div>';

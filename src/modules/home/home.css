@@ -1,0 +1,42 @@
+.home-page .container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.home-page .section {
+  padding: 4rem 0;
+}
+
+.home-page h1 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+  color: var(--text-primary, #1a1a2e);
+}
+
+.home-page p {
+  font-size: 1.125rem;
+  line-height: 1.75;
+  color: var(--text-secondary, #555);
+  max-width: 640px;
+}
+
+.home-page .error {
+  color: #dc3545;
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .home-page h1 {
+    font-size: 1.75rem;
+  }
+
+  .home-page p {
+    font-size: 1rem;
+  }
+
+  .home-page .section {
+    padding: 2.5rem 0;
+  }
+}

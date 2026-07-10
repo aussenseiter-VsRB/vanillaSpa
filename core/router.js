@@ -1,4 +1,5 @@
 import { getHashPath } from '../src/shared/js/utils/url.js';
+import { HomePage } from '../src/modules/home/home.js';
 
 let previousPath = getHashPath();
 let isRouting = false;
@@ -6,7 +7,7 @@ let isRouting = false;
 const protectedRoutes = new Set([]);
 
 const routes = {
-  '/': null,
+  '/': HomePage,
 };
 
 function resolvePage(path) {
